@@ -1,36 +1,19 @@
-# Parameter fields such as α::A become extra type parameters after the vector types, and
-# their values are validated as weight exponents on construction.
-macro fixed_gauss_rule(name, fields...)
-    params = [field.args[2] for field in fields]
-    names = [field.args[1] for field in fields]
-    inner = isempty(fields) ?
-        nothing :
-        quote
-            function $name(nodes::X, weights::W, $(fields...)) where {
-                X <: AbstractVector{<:Number},
-                W <: AbstractVector{<:Number},
-                $(params...),
-            }
-                _check_exponents($(names...))
-                return new{X, W, $(params...)}(nodes, weights, $(names...))
-            end
-        end
+const NumberVector = AbstractVector{<:Number}
+
+abstract type AbstractGaussRule{X, W} <: AbstractQuadratureRule end
+
+nodes_weights(r::AbstractGaussRule) = (r.nodes, r.weights)
+Base.eltype(::Type{<:AbstractGaussRule{X, W}}) where {X, W} = Tuple{eltype(X), eltype(W)}
+Base.IteratorEltype(::Type{<:AbstractGaussRule}) = Base.HasEltype()
+
+macro fixed_gauss_rule(name)
     return esc(
         quote
-            Base.@__doc__ struct $name{
-                X <: AbstractVector{<:Number},
-                W <: AbstractVector{<:Number},
-                $(params...),
-            } <:
-                AbstractQuadratureRule
+            Base.@__doc__ struct $name{X <: NumberVector, W <: NumberVector} <:
+                AbstractGaussRule{X, W}
                 nodes::X
                 weights::W
-                $(fields...)
-                $inner
             end
-            nodes_weights(r::$name) = (r.nodes, r.weights)
-            Base.eltype(::Type{<:$name{X, W}}) where {X, W} = Tuple{eltype(X), eltype(W)}
-            Base.IteratorEltype(::Type{<:$name}) = Base.HasEltype()
         end,
     )
 end
@@ -132,7 +115,19 @@ The order constructor requires FastGaussQuadrature.jl.
 Gauss–Jacobi rule for the weight `(1-x)^α (1+x)^β` on `[-1, 1]`.
 The order constructor requires FastGaussQuadrature.jl.
 """
-@fixed_gauss_rule GaussJacobiRule α::A β::B
+struct GaussJacobiRule{X <: NumberVector, W <: NumberVector, A, B} <:
+    AbstractGaussRule{X, W}
+    nodes::X
+    weights::W
+    α::A
+    β::B
+
+    function GaussJacobiRule(nodes::X, weights::W, α::A, β::B) where {X <:
+        NumberVector, W <: NumberVector, A, B}
+        _check_exponents(α, β)
+        return new{X, W, A, B}(nodes, weights, α, β)
+    end
+end
 
 """
     GaussLaguerreRule(nodes, weights, α)
@@ -141,7 +136,17 @@ The order constructor requires FastGaussQuadrature.jl.
 Gauss–Laguerre rule for the weight `x^α exp(-x)` on `[0, Inf)`.
 The order constructor requires FastGaussQuadrature.jl.
 """
-@fixed_gauss_rule GaussLaguerreRule α::A
+struct GaussLaguerreRule{X <: NumberVector, W <: NumberVector, A} <: AbstractGaussRule{X, W}
+    nodes::X
+    weights::W
+    α::A
+
+    function GaussLaguerreRule(nodes::X, weights::W, α::A) where {X <: NumberVector, W <:
+        NumberVector, A}
+        _check_exponents(α)
+        return new{X, W, A}(nodes, weights, α)
+    end
+end
 
 measure(::GaussChebyshevTRule) = JacobiMeasure(-1 // 2, -1 // 2)
 measure(::GaussChebyshevURule) = JacobiMeasure(1 // 2, 1 // 2)
