@@ -64,6 +64,15 @@ using Integrals
         sol = solve(prob, alg)
         @test sol.u ≈ 8 / 3
 
+        native = AbstractQuadratureRules.as_integrals_algorithm(ShiftedMidpoint())
+        linear = IntegralProblem((x, p) -> x, (1.0, 5.0))
+        @test solve(linear, native).u ≈ 12
+        for unsupported in (GaussChebyshevTRule(4), GaussHermiteRule(4), UnboundedRule())
+            @test_throws ArgumentError AbstractQuadratureRules.as_integrals_algorithm(
+                unsupported,
+            )
+        end
+
         shifted = IntegralProblem((x, p) -> x^2, (1.0, 3.0))
         @test solve(shifted, alg).u ≈ 26 / 3
 

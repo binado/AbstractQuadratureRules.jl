@@ -33,4 +33,63 @@ using FastGaussQuadrature
     @test bw === big_w
     @test eltype(bigrule) == Tuple{BigFloat, BigFloat}
     @test sum(bw .* bx.^4) ≈ big(2) / 5 atol = big(1.0e-60)
+
+    generators = (
+        (GaussLobattoRule, gausslobatto, 2),
+        (GaussRadauRule, gaussradau, 2),
+        (GaussChebyshevTRule, gausschebyshevt, 2),
+        (GaussChebyshevURule, gausschebyshevu, 2),
+        (GaussChebyshevVRule, gausschebyshevv, 2),
+        (GaussChebyshevWRule, gausschebyshevw, 2),
+        (GaussHermiteRule, gausshermite, 2),
+    )
+    for (Rule, generator, n) in generators
+        rule = Rule(n)
+        x, w = nodes_weights(rule)
+        ref_x, ref_w = generator(n)
+        @test x == ref_x
+        @test w == ref_w
+        @test x === rule.nodes
+        @test w === rule.weights
+    end
+
+    jacobi = GaussJacobiRule(3, 0.25, 0.5)
+    jx, jw = nodes_weights(jacobi)
+    rx, rw = gaussjacobi(3, 0.25, 0.5)
+    @test (jx, jw) == (rx, rw)
+    @test measure(jacobi) == JacobiMeasure(0.25, 0.5)
+    @test GaussJacobiRule(2, 0.25, 0.5).α == 0.25
+    @test GaussJacobiRule(2, 0.25, 0.5).β == 0.5
+
+    laguerre = GaussLaguerreRule(3, 0.75)
+    lx, lw = nodes_weights(laguerre)
+    rlx, rlw = gausslaguerre(3, 0.75)
+    @test (lx, lw) == (rlx, rlw)
+    @test laguerre.α == 0.75
+    @test measure(laguerre) == LaguerreMeasure(0.75)
+    @test_throws ArgumentError GaussLobattoRule(0)
+    @test_throws ArgumentError GaussRadauRule(-1)
+    @test_throws ArgumentError GaussJacobiRule(0, 0, 0)
+    @test_throws ArgumentError GaussLaguerreRule(-1)
+end
+
+@testset "Native measures and moments" begin
+    for (Rule, α, β, mass, first_moment) in (
+            (GaussChebyshevTRule, -1 // 2, -1 // 2, π, 0),
+            (GaussChebyshevURule, 1 // 2, 1 // 2, π / 2, 0),
+            (GaussChebyshevVRule, -1 // 2, 1 // 2, π, π / 2),
+            (GaussChebyshevWRule, 1 // 2, -1 // 2, π, -π / 2),
+        )
+        rule = Rule(5)
+        @test measure(rule) == JacobiMeasure(α, β)
+        @test sum(w for (_, w) in rule) ≈ mass
+        @test sum(x * w for (x, w) in rule) ≈ first_moment atol = 1.0e-14
+    end
+    @test sum(x * w for (x, w) in GaussJacobiRule(4, 1.0, 0.0)) ≈ -2 / 3
+    @test sum(x * w for (x, w) in GaussLaguerreRule(4, 2.0)) ≈ 6
+    @test measure(GaussLaguerreRule(4)) == LaguerreMeasure(0)
+    hermite = GaussHermiteRule(8)
+    @test measure(hermite) isa HermiteMeasure
+    @test domain(hermite) == (-Inf, Inf)
+    @test sum(x^2 * w for (x, w) in hermite) ≈ sqrt(π) / 2
 end

@@ -1,7 +1,7 @@
 """
     AbstractQuadratureRule
 
-Abstract supertype for fixed-node quadrature rules on the reference interval `[-1, 1]`.
+Abstract supertype for fixed-node quadrature rules with a native interval and integration measure.
 
 Subtyping opts into the collection methods `length`, `eachindex`, indexing with
 `rule[i]`, and iteration yielding `(node, weight)` pairs. Providers implement
@@ -15,25 +15,81 @@ also be unsuitable for a particular integrand.
 abstract type AbstractQuadratureRule end
 
 """
+    AbstractMeasure
+
+Abstract supertype for integration measures returned by [`measure`](@ref).
+"""
+abstract type AbstractMeasure end
+
+"""
+    LebesgueMeasure()
+
+Ordinary integration with respect to `dx`.
+"""
+struct LebesgueMeasure <: AbstractMeasure end
+
+"""
+    JacobiMeasure(α, β)
+
+Jacobi measure `(1 - x)^α (1 + x)^β dx` on `[-1, 1]`, with both exponents above -1.
+"""
+struct JacobiMeasure{A, B} <: AbstractMeasure
+    α::A
+    β::B
+end
+
+"""
+    LaguerreMeasure(α)
+
+Laguerre measure `x^α exp(-x) dx` on `[0, Inf)`, with `α > -1`.
+"""
+struct LaguerreMeasure{A} <: AbstractMeasure
+    α::A
+end
+
+"""
+    HermiteMeasure()
+
+Hermite measure `exp(-x^2) dx` on the real line.
+"""
+struct HermiteMeasure <: AbstractMeasure end
+
+"""
+    domain(rule)
+
+Return the native interval as an increasing pair of endpoints, possibly infinite.
+The default is `(-1, 1)`. Override this alongside [`nodes_weights`](@ref) for other intervals.
+"""
+domain(rule) = (-1, 1)
+
+"""
+    measure(rule)
+
+Return the integration measure already incorporated in the weights of `rule`.
+The default is [`LebesgueMeasure`](@ref). Override this for weighted rules.
+"""
+measure(rule) = LebesgueMeasure()
+
+"""
     nodes_weights(rule) -> (nodes, weights)
     nodes_weights(rule, a, b) -> (nodes, weights)
 
 Return the nodes and weights of `rule` as a pair of nonempty, equally indexed numeric
 vectors, whose elements need only be `Number` (not necessarily `Real`).
-The pair represents the ordinary integral on the reference interval `[-1, 1]` with respect
-to `dx`, so a constant-exact rule has weights summing to `2` up to roundoff. It is an
-integral, not a probability average. Rules for other weight functions need an explicit
-conversion.
+The pair approximates integration over [`domain(rule)`](@ref domain) with respect to
+[`measure(rule)`](@ref measure). The default is ordinary integration on `[-1, 1]`.
+The weights already include the measure, so use `sum(w .* f.(x))` directly.
 
 The returned vectors preserve node order and numerical precision. They may be borrowed,
 so consumers must treat them as read-only. A fixed rule represents the same nodes and
 weights on every call; providers should cache expensive construction. Implementations
 should not rescan the vectors on every evaluation.
 
-The three-argument form maps the canonical rule onto `[a, b]` by the affine transformation
-with `h = (b - a) / 2`, returning `(a .+ h .* (x .+ 1), h .* w)`. Reversed bounds produce a
-signed integral, and zero width produces zero weights. Nonlinear coordinate changes and
-their Jacobians are left to consumers.
+The three-argument form maps a finite native interval `(lo, hi)` with Lebesgue measure
+onto finite bounds `[a, b]`. For `h = (b - a) / (hi - lo)` the result is
+`(a .+ h .* (x .- lo), h .* w)`. Reversed bounds produce a signed integral and equal
+bounds produce zero weights. Weighted and infinite-domain rules require an explicit
+change of variables and raise `ArgumentError` here.
 
 Use qualified definitions or import this function before extending it.
 
@@ -58,10 +114,24 @@ sum(wi * xi^2 for (xi, wi) in rule) # ≈ 2/3 on [-1, 1]
 """
 function nodes_weights end
 
+function _finite_domain(rule)
+    measure(rule) isa LebesgueMeasure ||
+        throw(ArgumentError("affine rescaling requires LebesgueMeasure()"))
+    lo, hi = domain(rule)
+    (isfinite(lo) && isfinite(hi) && lo < hi) ||
+        throw(ArgumentError("the native interval must have finite, increasing endpoints"))
+    return lo, hi
+end
+
 function nodes_weights(rule, a, b)
+    return _rescale(rule, _finite_domain(rule), a, b)
+end
+
+function _rescale(rule, (lo, hi), a, b)
+    (isfinite(a) && isfinite(b)) || throw(ArgumentError("target endpoints must be finite"))
     x, w = nodes_weights(rule)
-    h = (b - a) / 2
-    return (a .+ h .* (x .+ 1), h .* w)
+    h = (b - a) / (hi - lo)
+    return (a .+ h .* (x .- lo), h .* w)
 end
 
 """
@@ -150,8 +220,9 @@ Base.IteratorEltype(::Type{<:AbstractQuadratureRule}) = Base.EltypeUnknown()
     as_integrals_algorithm(rule)
 
 Return an `Integrals.QuadratureRule` algorithm that evaluates `rule` on an integral
-problem. The canonical node and weight vectors are captured once, and Integrals.jl maps
-them into the problem domain.
+problem. Only rules with Lebesgue measure on a finite interval are supported.
+The adapter maps the pair to `[-1, 1]` once if needed, then Integrals.jl maps it into
+the problem domain.
 
 Load `Integrals` to activate this method. Only fixed quadrature rules supported by
 [`nodes_weights`](@ref) can be adapted; adaptive algorithms and multidimensional cubature
