@@ -1,0 +1,6 @@
+# Fatou resolves names across `include` chains only from entry points. The package
+# module file is the root of its include tree, so list it here.
+[project]
+extend-entry-points = [
+  "src/AbstractQuadratureRules.jl",
+]
