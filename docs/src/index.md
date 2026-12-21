@@ -33,10 +33,10 @@ With Integrals.jl loaded, the same rule can be used in a SciML problem. The expl
 
 ```julia
 using Integrals
-using AbstractQuadratureRules: as_integrals_algorithm
+using AbstractQuadratureRules
 
 prob = IntegralProblem((x, p) -> x^2, (0.0, 2.0))
-sol = solve(prob, as_integrals_algorithm(rule))
+sol = solve(prob, AbstractQuadratureRules.as_integrals_algorithm(rule))
 sol.u # ≈ 8/3
 ```
 
@@ -114,7 +114,7 @@ using AbstractQuadratureRules, Integrals
 
 rule = GaussLegendreRule([-1.0, 1.0], [1.0, 1.0])
 prob = IntegralProblem((x, p) -> x^2, (0.0, 2.0))
-sol = solve(prob, as_integrals_algorithm(rule))
+sol = solve(prob, AbstractQuadratureRules.as_integrals_algorithm(rule))
 ```
 
 Direct `solve(prob, rule)` syntax is intentionally not provided in v0.1; use the explicit adapter.
