@@ -17,3 +17,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Lowered the minimum supported Julia version from 1.13 to 1.11.
+- Relaxed the `GaussLegendreRule` node and weight element bound from `Real` to `Number`, so traced or wrapper number types that are not subtypes of `Real` can be stored. `nodes_weights` now promises numeric rather than real vectors.

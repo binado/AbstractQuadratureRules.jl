@@ -93,6 +93,21 @@ end
     @test pairs == [(Float32(-1), big(1)), (Float32(0), big(2)), (Float32(1), big(1))]
 end
 
+@testset "Non-Real number elements" begin
+    @test TracedLikeNumber <: Number
+    @test !(TracedLikeNumber <: Real)
+
+    nodes = [TracedLikeNumber(-1.0), TracedLikeNumber(1.0)]
+    weights = [TracedLikeNumber(1.0), TracedLikeNumber(1.0)]
+    rule = GaussLegendreRule(nodes, weights)
+    x, w = nodes_weights(rule)
+    @test x === nodes
+    @test w === weights
+    @test eltype(rule) == Tuple{TracedLikeNumber, TracedLikeNumber}
+    @test Base.IteratorEltype(typeof(rule)) == Base.HasEltype()
+    @test collect(rule) == [(nodes[1], weights[1]), (nodes[2], weights[2])]
+end
+
 @testset "Collection extraction counts" begin
     rule = CountingRule(0)
     @test length(rule) == 3

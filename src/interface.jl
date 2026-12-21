@@ -18,7 +18,8 @@ abstract type AbstractQuadratureRule end
     nodes_weights(rule) -> (nodes, weights)
     nodes_weights(rule, a, b) -> (nodes, weights)
 
-Return the nodes and weights of `rule` as a pair of nonempty, equally indexed real vectors.
+Return the nodes and weights of `rule` as a pair of nonempty, equally indexed numeric
+vectors, whose elements need only be `Number` (not necessarily `Real`).
 The pair represents the ordinary integral on the reference interval `[-1, 1]` with respect
 to `dx`, so a constant-exact rule has weights summing to `2` up to roundoff. It is an
 integral, not a probability average. Rules for other weight functions need an explicit

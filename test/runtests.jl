@@ -13,6 +13,12 @@ mutable struct CountingRule <: AbstractQuadratureRule
     extractions::Int
 end
 
+struct TracedLikeNumber <: Number
+    value::Float64
+end
+
+Base.:(==)(a::TracedLikeNumber, b::TracedLikeNumber) = a.value == b.value
+
 function AbstractQuadratureRules.nodes_weights(rule::CountingRule)
     rule.extractions += 1
     return ([-1.0, 0.0, 1.0], [1 / 3, 4 / 3, 1 / 3])
