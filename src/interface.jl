@@ -14,6 +14,13 @@ also be unsuitable for a particular integrand.
 """
 abstract type AbstractQuadratureRule end
 
+# Weight exponents must exceed -1 for the weight function to be integrable.
+function _check_exponents(exponents...)
+    all(>(-1), exponents) ||
+        throw(ArgumentError("weight exponents must be greater than -1, got $exponents"))
+    return nothing
+end
+
 """
     AbstractMeasure
 
@@ -36,6 +43,10 @@ Jacobi measure `(1 - x)^α (1 + x)^β dx` on `[-1, 1]`, with both exponents abov
 struct JacobiMeasure{A, B} <: AbstractMeasure
     α::A
     β::B
+    function JacobiMeasure(α::A, β::B) where {A, B}
+        _check_exponents(α, β)
+        return new{A, B}(α, β)
+    end
 end
 
 """
@@ -45,6 +56,10 @@ Laguerre measure `x^α exp(-x) dx` on `[0, Inf)`, with `α > -1`.
 """
 struct LaguerreMeasure{A} <: AbstractMeasure
     α::A
+    function LaguerreMeasure(α::A) where {A}
+        _check_exponents(α)
+        return new{A}(α)
+    end
 end
 
 """
@@ -86,7 +101,7 @@ weights on every call; providers should cache expensive construction. Implementa
 should not rescan the vectors on every evaluation.
 
 The three-argument form maps a finite native interval `(lo, hi)` with Lebesgue measure
-onto finite bounds `[a, b]`. For `h = (b - a) / (hi - lo)` the result is
+onto the bounds `[a, b]`. For `h = (b - a) / (hi - lo)` the result is
 `(a .+ h .* (x .- lo), h .* w)`. Reversed bounds produce a signed integral and equal
 bounds produce zero weights. Weighted and infinite-domain rules require an explicit
 change of variables and raise `ArgumentError` here.
@@ -128,7 +143,6 @@ function nodes_weights(rule, a, b)
 end
 
 function _rescale(rule, (lo, hi), a, b)
-    (isfinite(a) && isfinite(b)) || throw(ArgumentError("target endpoints must be finite"))
     x, w = nodes_weights(rule)
     h = (b - a) / (hi - lo)
     return (a .+ h .* (x .- lo), h .* w)

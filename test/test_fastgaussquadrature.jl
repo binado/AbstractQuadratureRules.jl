@@ -69,6 +69,7 @@ using FastGaussQuadrature
     @test measure(laguerre) == LaguerreMeasure(0.75)
     @test_throws ArgumentError GaussLobattoRule(0)
     @test_throws ArgumentError GaussRadauRule(-1)
+    @test_throws ArgumentError GaussLobattoRule(1)
     @test_throws ArgumentError GaussJacobiRule(0, 0, 0)
     @test_throws ArgumentError GaussLaguerreRule(-1)
 end

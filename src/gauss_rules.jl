@@ -1,6 +1,20 @@
-# Parameter fields such as α::A become extra type parameters after the vector types.
+# Parameter fields such as α::A become extra type parameters after the vector types, and
+# their values are validated as weight exponents on construction.
 macro fixed_gauss_rule(name, fields...)
     params = [field.args[2] for field in fields]
+    names = [field.args[1] for field in fields]
+    inner = isempty(fields) ?
+        nothing :
+        quote
+            function $name(nodes::X, weights::W, $(fields...)) where {
+                X <: AbstractVector{<:Number},
+                W <: AbstractVector{<:Number},
+                $(params...),
+            }
+                _check_exponents($(names...))
+                return new{X, W, $(params...)}(nodes, weights, $(names...))
+            end
+        end
     return esc(
         quote
             Base.@__doc__ struct $name{
@@ -12,6 +26,7 @@ macro fixed_gauss_rule(name, fields...)
                 nodes::X
                 weights::W
                 $(fields...)
+                $inner
             end
             nodes_weights(r::$name) = (r.nodes, r.weights)
             Base.eltype(::Type{<:$name{X, W}}) where {X, W} = Tuple{eltype(X), eltype(W)}

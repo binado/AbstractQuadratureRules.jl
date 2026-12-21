@@ -13,18 +13,19 @@ import AbstractQuadratureRules:
     GaussRadauRule
 import FastGaussQuadrature
 
-for (Rule, generator) in (
-        (:GaussLegendreRule, :gausslegendre),
-        (:GaussLobattoRule, :gausslobatto),
-        (:GaussRadauRule, :gaussradau),
-        (:GaussChebyshevTRule, :gausschebyshevt),
-        (:GaussChebyshevURule, :gausschebyshevu),
-        (:GaussChebyshevVRule, :gausschebyshevv),
-        (:GaussChebyshevWRule, :gausschebyshevw),
-        (:GaussHermiteRule, :gausshermite),
+for (Rule, generator, min_nodes) in (
+        (:GaussLegendreRule, :gausslegendre, 1),
+        (:GaussLobattoRule, :gausslobatto, 2),
+        (:GaussRadauRule, :gaussradau, 1),
+        (:GaussChebyshevTRule, :gausschebyshevt, 1),
+        (:GaussChebyshevURule, :gausschebyshevu, 1),
+        (:GaussChebyshevVRule, :gausschebyshevv, 1),
+        (:GaussChebyshevWRule, :gausschebyshevw, 1),
+        (:GaussHermiteRule, :gausshermite, 1),
     )
     @eval function $Rule(n::Integer)
-        n > 0 || throw(ArgumentError("number of nodes must be positive"))
+        n >= $min_nodes ||
+            throw(ArgumentError("number of nodes must be at least $($min_nodes)"))
         return $Rule(FastGaussQuadrature.$generator(n)...)
     end
 end

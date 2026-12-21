@@ -1,4 +1,5 @@
 using AbstractQuadratureRules
+using AbstractQuadratureRules: domain, measure
 using Aqua
 using Test
 

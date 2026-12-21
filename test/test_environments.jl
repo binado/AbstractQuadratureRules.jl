@@ -21,6 +21,7 @@
                 env = ["JULIA_LOAD_PATH" => load_path]
                 code = """
                     using AbstractQuadratureRules
+                    using AbstractQuadratureRules: domain, measure
                     @test Base.find_package("FastGaussQuadrature") === nothing
                     @test Base.find_package("Integrals") === nothing
                     @test Base.find_package("QuadratureRules") === nothing

@@ -79,6 +79,7 @@ The weights already include the integration measure. For example, the following 
 
 ```julia
 using AbstractQuadratureRules, FastGaussQuadrature
+using AbstractQuadratureRules: domain, measure
 
 hermite = GaussHermiteRule(8)
 domain(hermite)  # (-Inf, Inf)

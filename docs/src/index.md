@@ -47,7 +47,7 @@ The core has no required package dependencies. Numerical providers and solvers a
 - Subtyping `AbstractQuadratureRule` opts into collection behavior. Consumers dispatch through `nodes_weights(rule)` so existing types can participate without changing their inheritance.
 - Return a pair of nonempty, equally indexed numeric vectors (elements need only be `Number`, not necessarily `Real`) for the native domain and measure. A constant-exact rule has weights summing to the total mass of the measure, which is two for the default rule convention.
 - Preserve node order and numerical precision. The vectors may be borrowed. Consumers treat them as read-only. A fixed rule represents the same nodes and weights on every call. Providers should cache expensive construction.
-- For a finite native interval `(lo, hi)` with Lebesgue measure, `nodes_weights(rule, a, b)` maps to finite bounds using `h = (b - a) / (hi - lo)` and returns `(a .+ h .* (x .- lo), h .* w)`. Reversed bounds give a signed integral and equal bounds give zero weights. Consumers handle nonlinear changes of variables.
+- For a finite native interval `(lo, hi)` with Lebesgue measure, `nodes_weights(rule, a, b)` maps to the bounds using `h = (b - a) / (hi - lo)` and returns `(a .+ h .* (x .- lo), h .* w)`. Reversed bounds give a signed integral and equal bounds give zero weights. Consumers handle nonlinear changes of variables.
 - The core permits signed weights. A consumer using square roots of weights must enforce nonnegativity itself. A rule with endpoint nodes can also be unsuitable for a particular integrand.
 
 Use qualified definitions or explicitly import a function before extending it. Implementations own the contract. Avoid rescanning the vectors on every evaluation.
@@ -70,6 +70,7 @@ The weights already include the integration measure. For example, the following 
 
 ```julia
 using AbstractQuadratureRules, FastGaussQuadrature
+using AbstractQuadratureRules: domain, measure
 
 hermite = GaussHermiteRule(8)
 domain(hermite)  # (-Inf, Inf)

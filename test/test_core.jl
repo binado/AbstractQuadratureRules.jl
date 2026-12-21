@@ -4,8 +4,6 @@
         :AbstractQuadratureRules,
         :GaussLegendreRule,
         :nodes_weights,
-        :domain,
-        :measure,
         :AbstractMeasure,
         :LebesgueMeasure,
         :JacobiMeasure,
@@ -162,7 +160,16 @@ AbstractQuadratureRules.domain(::UnboundedRule) = (-Inf, Inf)
     @test nodes_weights(rule, 0, 6) == ([3.0], [6.0])
     @test nodes_weights(rule, 6, 0) == ([3.0], [-6.0])
     @test nodes_weights(rule, 3, 3) == ([3.0], [0.0])
-    @test_throws ArgumentError nodes_weights(rule, 0, Inf)
     @test_throws ArgumentError nodes_weights(UnboundedRule(), 0, 1)
     @test_throws ArgumentError nodes_weights(GaussChebyshevTRule([0.0], [Float64(π)]), 0, 1)
+end
+
+@testset "Measure and parametric rule validation" begin
+    @test_throws ArgumentError JacobiMeasure(-1, 0)
+    @test_throws ArgumentError JacobiMeasure(0, -2.5)
+    @test_throws ArgumentError LaguerreMeasure(-1)
+    @test JacobiMeasure(-1 // 2, 0.0) isa JacobiMeasure
+    @test_throws ArgumentError GaussJacobiRule([0.0], [1.0], -1, 0)
+    @test_throws ArgumentError GaussLaguerreRule([0.0], [1.0], -1)
+    @test GaussJacobiRule([0.0], [1.0], 0, 0) isa GaussJacobiRule
 end
