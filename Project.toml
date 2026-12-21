@@ -3,14 +3,30 @@ uuid = "cf7462e7-3ddc-4318-b181-84011b0e7bd6"
 version = "0.1.0-DEV"
 authors = ["Bernardo Porto Veronese <36862109+binado@users.noreply.github.com>"]
 
+[weakdeps]
+FastGaussQuadrature = "442a2c76-b920-505d-bb47-c5924d526838"
+Integrals = "de52edbc-65ea-441a-8357-d3a637375a31"
+QuadratureRules = "a08977f5-a20d-4b99-b11f-f5ea535e0575"
+
+[extensions]
+AbstractQuadratureRulesFastGaussQuadratureExt = "FastGaussQuadrature"
+AbstractQuadratureRulesIntegralsExt = "Integrals"
+AbstractQuadratureRulesQuadratureRulesExt = "QuadratureRules"
+
 [compat]
 Aqua = "0.8"
+FastGaussQuadrature = "1"
+Integrals = "5"
+QuadratureRules = "0.2"
 Test = "1"
 julia = "1.13"
 
 [extras]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+FastGaussQuadrature = "442a2c76-b920-505d-bb47-c5924d526838"
+Integrals = "de52edbc-65ea-441a-8357-d3a637375a31"
+QuadratureRules = "a08977f5-a20d-4b99-b11f-f5ea535e0575"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Aqua", "Test"]
+test = ["Aqua", "FastGaussQuadrature", "Integrals", "QuadratureRules", "Test"]

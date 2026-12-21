@@ -9,3 +9,20 @@ CurrentModule = AbstractQuadratureRules
 ```@docs
 AbstractQuadratureRules
 ```
+
+## Rule interface
+
+```@docs
+AbstractQuadratureRule
+nodes_weights
+nodes
+weights
+nnodes
+as_integrals_algorithm
+```
+
+## Materialized rules
+
+```@docs
+GaussLegendreRule
+```
