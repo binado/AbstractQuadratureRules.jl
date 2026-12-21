@@ -18,7 +18,7 @@ Pkg.add(url="https://github.com/binado/AbstractQuadratureRules.jl")
 
 Optional provider integrations activate when their packages are loaded:
 
-- FastGaussQuadrature.jl adds the integer-order `GaussLegendreRule(n)` constructor.
+- FastGaussQuadrature.jl adds integer-order constructors for Legendre, Lobatto, Radau, Chebyshev (I–IV), Jacobi, Laguerre, and Hermite rules.
 - QuadratureRules.jl rules participate through `nodes_weights`.
 - Integrals.jl adds `AbstractQuadratureRules.as_integrals_algorithm(rule)` and support for its own rules.
 
@@ -60,6 +60,34 @@ using AbstractQuadratureRules, Integrals
 prob = IntegralProblem((x, p) -> x^2, (0.0, 2.0))
 sol = solve(prob, AbstractQuadratureRules.as_integrals_algorithm(rule))
 ```
+
+## Domains and measures
+
+`nodes_weights(rule)` returns the native pair. By default, `domain(rule)` is `(-1, 1)` and `measure(rule)` is `LebesgueMeasure()`, for ordinary integration with respect to `dx`. The default `domain(rule)` calls `domain(measure(rule))`. Providers must define `measure(rule)` for weighted rules and override `domain(rule)` when the native interval differs from the measure’s default. For example, a rule reporting `LaguerreMeasure(α)` inherits `(0, Inf)`.
+
+```julia
+using AbstractQuadratureRules
+
+struct UnitMidpoint end
+AbstractQuadratureRules.domain(::UnitMidpoint) = (0, 1)
+AbstractQuadratureRules.nodes_weights(::UnitMidpoint) = ([0.5], [1.0])
+
+nodes_weights(UnitMidpoint(), 2, 6) # ([4.0], [4.0])
+```
+
+The weights already include the integration measure. For example, the following sum approximates the integral of `x² exp(-x²)` over the real line.
+
+```julia
+using AbstractQuadratureRules, FastGaussQuadrature
+using AbstractQuadratureRules: domain, measure
+
+hermite = GaussHermiteRule(8)
+domain(hermite)  # (-Inf, Inf)
+measure(hermite) # HermiteMeasure()
+sum(w * x^2 for (x, w) in hermite) # ≈ sqrt(π) / 2
+```
+
+Affine rescaling and the Integrals.jl adapter require a finite native interval and Lebesgue measure. Both `LebesgueMeasure()` and `JacobiMeasure(0, 0)` qualify. For other weighted or unbounded rules, use the native pair directly.
 
 See the [documentation](https://binado.github.io/AbstractQuadratureRules.jl/dev/) for the full contract, collection behavior, and downstream examples.
 

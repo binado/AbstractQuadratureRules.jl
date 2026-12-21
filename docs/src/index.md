@@ -44,15 +44,60 @@ sol.u # ≈ 8/3
 
 The core has no required package dependencies. Numerical providers and solvers are optional Julia package extensions. The package does not ship a quadrature generator, adaptive solver, or domain-specific integration code.
 
-- Export `AbstractQuadratureRule` and `nodes_weights`. Subtyping opts into collection behavior. Consumers dispatch through `nodes_weights(rule)` so existing types can participate without changing their inheritance.
-- Return a pair of nonempty, equally indexed numeric vectors (elements need only be `Number`, not necessarily `Real`) representing the ordinary integral on `[-1, 1]`. The reference measure is `dx`, so a constant-exact rule has weights summing to two up to roundoff. This is an integral, not a probability average. Rules for other weight functions need an explicit conversion or a future interface.
+- Subtyping `AbstractQuadratureRule` opts into collection behavior. Consumers dispatch through `nodes_weights(rule)` so existing types can participate without changing their inheritance.
+- Return a pair of nonempty, equally indexed numeric vectors (elements need only be `Number`, not necessarily `Real`) for the native domain and measure. A constant-exact rule has weights summing to the total mass of the measure, which is two for the default rule convention.
 - Preserve node order and numerical precision. The vectors may be borrowed. Consumers treat them as read-only. A fixed rule represents the same nodes and weights on every call. Providers should cache expensive construction.
-- Provide `nodes_weights(rule, a, b)` for affine rescaling. With `h = (b - a) / 2`, return `(a .+ h .* (x .+ 1), h .* w)`. Reversed bounds produce a signed integral. Leave nonlinear coordinate changes and Jacobians to consumers.
+- For a finite native interval `(lo, hi)` with Lebesgue measure, `nodes_weights(rule, a, b)` maps to the bounds using `h = (b - a) / (hi - lo)` and returns `(a .+ h .* (x .- lo), h .* w)`. Reversed bounds give a signed integral and equal bounds give zero weights. Consumers handle nonlinear changes of variables.
 - The core permits signed weights. A consumer using square roots of weights must enforce nonnegativity itself. A rule with endpoint nodes can also be unsuitable for a particular integrand.
 
 Use qualified definitions or explicitly import a function before extending it. Implementations own the contract. Avoid rescanning the vectors on every evaluation.
 
-## Shared Gauss–Legendre rule
+## Domains and measures
+
+`nodes_weights(rule)` returns the native pair. By default, `domain(rule)` is `(-1, 1)` and `measure(rule)` is `LebesgueMeasure()`, for ordinary integration with respect to `dx`. The default `domain(rule)` calls `domain(measure(rule))`. Providers must define `measure(rule)` for weighted rules and override `domain(rule)` when the native interval differs from the measure’s default. For example, a rule reporting `LaguerreMeasure(α)` inherits `(0, Inf)`.
+
+```julia
+using AbstractQuadratureRules
+
+struct UnitMidpoint end
+AbstractQuadratureRules.domain(::UnitMidpoint) = (0, 1)
+AbstractQuadratureRules.nodes_weights(::UnitMidpoint) = ([0.5], [1.0])
+
+nodes_weights(UnitMidpoint(), 2, 6) # ([4.0], [4.0])
+```
+
+The weights already include the integration measure. For example, the following sum approximates the integral of `x² exp(-x²)` over the real line.
+
+```julia
+using AbstractQuadratureRules, FastGaussQuadrature
+using AbstractQuadratureRules: domain, measure
+
+hermite = GaussHermiteRule(8)
+domain(hermite)  # (-Inf, Inf)
+measure(hermite) # HermiteMeasure()
+sum(w * x^2 for (x, w) in hermite) # ≈ sqrt(π) / 2
+```
+
+Affine rescaling and the Integrals.jl adapter require a finite native interval and Lebesgue measure. Both `LebesgueMeasure()` and `JacobiMeasure(0, 0)` qualify. For other weighted or unbounded rules, use the native pair directly.
+
+## Materialized rules
+
+All ten rule types accept stored node and weight vectors without a provider. Replace the node count `n` below with `nodes, weights` and retain any measure parameters. For example, `GaussJacobiRule(nodes, weights, α, β)` stores both exponents.
+
+| Constructor with FastGaussQuadrature loaded | Native interval | Measure |
+| --- | --- | --- |
+| `GaussLegendreRule(n)` | `[-1, 1]` | `LebesgueMeasure()` |
+| `GaussLobattoRule(n)` (both endpoints, n ≥ 2) | `[-1, 1]` | `LebesgueMeasure()` |
+| `GaussRadauRule(n)` (left endpoint) | `[-1, 1]` | `LebesgueMeasure()` |
+| `GaussChebyshevTRule(n)` | `[-1, 1]` | `JacobiMeasure(-1//2, -1//2)` |
+| `GaussChebyshevURule(n)` | `[-1, 1]` | `JacobiMeasure(1//2, 1//2)` |
+| `GaussChebyshevVRule(n)` | `[-1, 1]` | `JacobiMeasure(-1//2, 1//2)` |
+| `GaussChebyshevWRule(n)` | `[-1, 1]` | `JacobiMeasure(1//2, -1//2)` |
+| `GaussJacobiRule(n, α, β)` | `[-1, 1]` | `JacobiMeasure(α, β)` |
+| `GaussLaguerreRule(n, α)` (default α = 0) | `[0, Inf)` | `LaguerreMeasure(α)` |
+| `GaussHermiteRule(n)` | `(-Inf, Inf)` | `HermiteMeasure()` |
+
+### Shared Gauss–Legendre rule
 
 [`GaussLegendreRule`](@ref) is defined and exported in the core so consumers can import and re-export the same type. The two-vector constructor works with no numerical provider loaded.
 
@@ -107,7 +152,7 @@ Load Integrals.jl to extract nodes and weights from its algorithms:
 
 ### The interface into SciML
 
-Load Integrals.jl to activate [`as_integrals_algorithm`](@ref). It captures the canonical pair once and lets `Integrals.QuadratureRule` map it into the problem domain, build the solution, and handle solver options.
+Load Integrals.jl to activate [`as_integrals_algorithm`](@ref). It first maps any other finite Lebesgue interval to `[-1, 1]`. It captures the canonical pair once and lets `Integrals.QuadratureRule` map it into the problem domain, build the solution, and handle solver options.
 
 ```julia
 using AbstractQuadratureRules, Integrals

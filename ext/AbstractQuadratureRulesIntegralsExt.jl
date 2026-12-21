@@ -27,7 +27,12 @@ function AbstractQuadratureRules.nodes_weights(rule::Integrals.QuadratureRule)
 end
 
 function AbstractQuadratureRules.as_integrals_algorithm(rule)
-    nodes, weights = AbstractQuadratureRules.nodes_weights(rule)
+    lo, hi = AbstractQuadratureRules._finite_domain(rule)
+    nodes, weights = if (lo, hi) == (-1, 1)
+        AbstractQuadratureRules.nodes_weights(rule)
+    else
+        AbstractQuadratureRules._rescale(rule, (lo, hi), -1, 1)
+    end
     return Integrals.QuadratureRule(_ -> (nodes, weights); n = length(nodes))
 end
 

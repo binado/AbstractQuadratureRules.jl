@@ -15,6 +15,13 @@ AbstractQuadratureRules
 ```@docs
 AbstractQuadratureRule
 nodes_weights
+domain
+measure
+AbstractMeasure
+LebesgueMeasure
+JacobiMeasure
+LaguerreMeasure
+HermiteMeasure
 nodes
 weights
 nnodes
@@ -25,4 +32,13 @@ as_integrals_algorithm
 
 ```@docs
 GaussLegendreRule
+GaussLobattoRule
+GaussRadauRule
+GaussChebyshevTRule
+GaussChebyshevURule
+GaussChebyshevVRule
+GaussChebyshevWRule
+GaussJacobiRule
+GaussLaguerreRule
+GaussHermiteRule
 ```

@@ -4,6 +4,20 @@
         :AbstractQuadratureRules,
         :GaussLegendreRule,
         :nodes_weights,
+        :AbstractMeasure,
+        :LebesgueMeasure,
+        :JacobiMeasure,
+        :LaguerreMeasure,
+        :HermiteMeasure,
+        :GaussLobattoRule,
+        :GaussRadauRule,
+        :GaussChebyshevTRule,
+        :GaussChebyshevURule,
+        :GaussChebyshevVRule,
+        :GaussChebyshevWRule,
+        :GaussJacobiRule,
+        :GaussLaguerreRule,
+        :GaussHermiteRule,
     ])
     @test Set(filter(
         n -> Base.isexported(AbstractQuadratureRules, n),
@@ -129,4 +143,37 @@ end
     @test third_item == (1.0, 1 / 3)
     @test iterate(manual, state) === nothing
     @test manual.extractions == 1
+end
+
+struct ShiftedMidpoint end
+AbstractQuadratureRules.domain(::ShiftedMidpoint) = (2, 5)
+AbstractQuadratureRules.nodes_weights(::ShiftedMidpoint) = ([3.5], [3.0])
+
+struct UnboundedRule end
+AbstractQuadratureRules.domain(::UnboundedRule) = (-Inf, Inf)
+
+@testset "Native domains and measures" begin
+    @test domain(LebesgueMeasure()) == (-1, 1)
+    @test domain(JacobiMeasure(1, 2)) == (-1, 1)
+    @test domain(LaguerreMeasure(1)) == (0, Inf)
+    @test domain(HermiteMeasure()) == (-Inf, Inf)
+    @test domain(TwoPoint()) == (-1, 1)
+    @test measure(TwoPoint()) isa LebesgueMeasure
+    rule = ShiftedMidpoint()
+    @test measure(rule) isa LebesgueMeasure
+    @test nodes_weights(rule, 0, 6) == ([3.0], [6.0])
+    @test nodes_weights(rule, 6, 0) == ([3.0], [-6.0])
+    @test nodes_weights(rule, 3, 3) == ([3.0], [0.0])
+    @test_throws ArgumentError nodes_weights(UnboundedRule(), 0, 1)
+    @test_throws ArgumentError nodes_weights(GaussChebyshevTRule([0.0], [Float64(π)]), 0, 1)
+end
+
+@testset "Measure and parametric rule validation" begin
+    @test_throws ArgumentError JacobiMeasure(-1, 0)
+    @test_throws ArgumentError JacobiMeasure(0, -2.5)
+    @test_throws ArgumentError LaguerreMeasure(-1)
+    @test JacobiMeasure(-1 // 2, 0.0) isa JacobiMeasure
+    @test_throws ArgumentError GaussJacobiRule([0.0], [1.0], -1, 0)
+    @test_throws ArgumentError GaussLaguerreRule([0.0], [1.0], -1)
+    @test GaussJacobiRule([0.0], [1.0], 0, 0) isa GaussJacobiRule
 end

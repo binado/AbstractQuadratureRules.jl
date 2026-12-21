@@ -21,12 +21,18 @@
                 env = ["JULIA_LOAD_PATH" => load_path]
                 code = """
                     using AbstractQuadratureRules
+                    using AbstractQuadratureRules: domain, measure
                     @test Base.find_package("FastGaussQuadrature") === nothing
                     @test Base.find_package("Integrals") === nothing
                     @test Base.find_package("QuadratureRules") === nothing
                     rule = AbstractQuadratureRules.GaussLegendreRule([-1.0, 1.0], [1.0, 1.0])
                     @test AbstractQuadratureRules.nodes_weights(rule) == ([-1.0, 1.0], [1.0, 1.0])
-                    @test !hasmethod(AbstractQuadratureRules.GaussLegendreRule, Tuple{Int})
+                    @test !hasmethod(GaussLegendreRule, Tuple{Int})
+                    q = GaussLaguerreRule([2.0], [1.0], 1)
+                    @test domain(q) == (0, Inf)
+                    @test measure(q) == LaguerreMeasure(1)
+                    @test nodes_weights(q) == ([2.0], [1.0])
+                    @test !hasmethod(GaussHermiteRule, Tuple{Int})
                 """
                 @test run_check(project_dir, code; env = env)
             end
