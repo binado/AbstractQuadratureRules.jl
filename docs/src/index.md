@@ -54,7 +54,7 @@ Use qualified definitions or explicitly import a function before extending it. I
 
 ## Domains and measures
 
-`nodes_weights(rule)` returns the native pair. By default, `domain(rule)` is `(-1, 1)` and `measure(rule)` is `LebesgueMeasure()`, for ordinary integration with respect to `dx`. A provider can override either method.
+`nodes_weights(rule)` returns the native pair. By default, `domain(rule)` is `(-1, 1)` and `measure(rule)` is `LebesgueMeasure()`, for ordinary integration with respect to `dx`. The default `domain(rule)` calls `domain(measure(rule))`. Providers must define `measure(rule)` for weighted rules and override `domain(rule)` when the native interval differs from the measure’s default. For example, a rule reporting `LaguerreMeasure(α)` inherits `(0, Inf)`.
 
 ```julia
 using AbstractQuadratureRules
@@ -78,7 +78,7 @@ measure(hermite) # HermiteMeasure()
 sum(w * x^2 for (x, w) in hermite) # ≈ sqrt(π) / 2
 ```
 
-Affine rescaling and the Integrals.jl adapter require a finite native interval and `LebesgueMeasure()`. For weighted or unbounded rules, use the native pair directly.
+Affine rescaling and the Integrals.jl adapter require a finite native interval and Lebesgue measure. Both `LebesgueMeasure()` and `JacobiMeasure(0, 0)` qualify. For other weighted or unbounded rules, use the native pair directly.
 
 ## Materialized rules
 

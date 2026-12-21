@@ -153,6 +153,10 @@ struct UnboundedRule end
 AbstractQuadratureRules.domain(::UnboundedRule) = (-Inf, Inf)
 
 @testset "Native domains and measures" begin
+    @test domain(LebesgueMeasure()) == (-1, 1)
+    @test domain(JacobiMeasure(1, 2)) == (-1, 1)
+    @test domain(LaguerreMeasure(1)) == (0, Inf)
+    @test domain(HermiteMeasure()) == (-Inf, Inf)
     @test domain(TwoPoint()) == (-1, 1)
     @test measure(TwoPoint()) isa LebesgueMeasure
     rule = ShiftedMidpoint()

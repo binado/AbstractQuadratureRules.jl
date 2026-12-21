@@ -53,6 +53,12 @@ using FastGaussQuadrature
         @test w === rule.weights
     end
 
+    ordinary = GaussJacobiRule(3, 0, 0)
+    @test measure(ordinary) == JacobiMeasure(0, 0)
+    x, w = nodes_weights(ordinary, 2, 5)
+    @test sum(w .* x.^2) ≈ 39
+    @test_throws ArgumentError nodes_weights(GaussJacobiRule(3, 0, 1), 2, 5)
+
     jacobi = GaussJacobiRule(3, 0.25, 0.5)
     jx, jw = nodes_weights(jacobi)
     rx, rw = gaussjacobi(3, 0.25, 0.5)

@@ -71,17 +71,23 @@ struct HermiteMeasure <: AbstractMeasure end
 
 """
     domain(rule)
+    domain(m::AbstractMeasure)
 
 Return the native interval as an increasing pair of endpoints, possibly infinite.
-The default is `(-1, 1)`. Override this alongside [`nodes_weights`](@ref) for other intervals.
+By default, use the canonical interval of [`measure(rule)`](@ref measure).
+Providers must override `domain(rule)` if their native interval differs.
 """
-domain(rule) = (-1, 1)
+domain(rule) = domain(measure(rule))
+domain(::AbstractMeasure) = (-1, 1)
+domain(::LaguerreMeasure) = (0, Inf)
+domain(::HermiteMeasure) = (-Inf, Inf)
 
 """
     measure(rule)
 
 Return the integration measure already incorporated in the weights of `rule`.
-The default is [`LebesgueMeasure`](@ref). Override this for weighted rules.
+The default is [`LebesgueMeasure`](@ref). Providers must override this for weighted rules.
+`JacobiMeasure(0, 0)` also represents ordinary integration with respect to `dx`.
 """
 measure(rule) = LebesgueMeasure()
 
@@ -129,9 +135,13 @@ sum(wi * xi^2 for (xi, wi) in rule) # ≈ 2/3 on [-1, 1]
 """
 function nodes_weights end
 
+_islebesgue(::AbstractMeasure) = false
+_islebesgue(::LebesgueMeasure) = true
+_islebesgue(m::JacobiMeasure) = iszero(m.α) && iszero(m.β)
+
 function _finite_domain(rule)
-    measure(rule) isa LebesgueMeasure ||
-        throw(ArgumentError("affine rescaling requires LebesgueMeasure()"))
+    _islebesgue(measure(rule)) ||
+        throw(ArgumentError("affine rescaling requires Lebesgue measure"))
     lo, hi = domain(rule)
     (isfinite(lo) && isfinite(hi) && lo < hi) ||
         throw(ArgumentError("the native interval must have finite, increasing endpoints"))
