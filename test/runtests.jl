@@ -2,8 +2,31 @@ using AbstractQuadratureRules
 using Aqua
 using Test
 
-Aqua.test_all(AbstractQuadratureRules)
+struct TwoPoint <: AbstractQuadratureRule end
+
+function AbstractQuadratureRules.nodes_weights(::TwoPoint)
+    x = inv(sqrt(3.0))
+    return ([-x, x], [1.0, 1.0])
+end
+
+mutable struct CountingRule <: AbstractQuadratureRule
+    extractions::Int
+end
+
+function AbstractQuadratureRules.nodes_weights(rule::CountingRule)
+    rule.extractions += 1
+    return ([-1.0, 0.0, 1.0], [1 / 3, 4 / 3, 1 / 3])
+end
 
 @testset "AbstractQuadratureRules" begin
-    @test isdefined(AbstractQuadratureRules, :AbstractQuadratureRules)
+    @testset "Aqua" begin
+        Aqua.test_all(AbstractQuadratureRules)
+    end
+
+    include("test_core.jl")
+    include("test_fastgaussquadrature.jl")
+    include("test_quadraturerules.jl")
+    include("test_integrals.jl")
+    include("test_downstream.jl")
+    include("test_environments.jl")
 end

@@ -6,3 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- Dependency-free `AbstractQuadratureRule` and `nodes_weights` interface for fixed-node rules on `[-1, 1]`, with affine rescaling and collection behavior.
+- Shared `GaussLegendreRule` with a two-vector constructor and a FastGaussQuadrature integer-order extension.
+- Optional QuadratureRules.jl and Integrals.jl extensions, including `as_integrals_algorithm`.
+- Documentation and tests covering clean-environment loading, provider load orders, composite rules, and downstream consumers.
