@@ -13,3 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared `GaussLegendreRule` with a two-vector constructor and a FastGaussQuadrature integer-order extension.
 - Optional QuadratureRules.jl and Integrals.jl extensions, including `as_integrals_algorithm`.
 - Documentation and tests covering clean-environment loading, provider load orders, composite rules, and downstream consumers.
+
+### Changed
+
+- Lowered the minimum supported Julia version from 1.13 to 1.11.
