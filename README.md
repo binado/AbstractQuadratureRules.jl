@@ -9,7 +9,7 @@ A package that precomputes a table at integration nodes needs access to the node
 
 ## Install
 
-AbstractQuadratureRules requires Julia 1.13 or later.
+AbstractQuadratureRules requires Julia 1.11 or later.
 
 ```julia
 import Pkg

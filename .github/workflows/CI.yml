@@ -25,7 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - '1.13'
+          - '1.11'
+          - '1'
+          - 'pre'
         os:
           - ubuntu-latest
         arch:

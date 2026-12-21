@@ -1,6 +1,6 @@
 # Repository guidance
 
-- AbstractQuadratureRules.jl is a Julia 1.13 package. Source lives under `src/`,
+- AbstractQuadratureRules.jl is a Julia 1.11+ package. Source lives under `src/`,
   tests under `test/`, and the documented contract is `docs/src/index.md`, which
   must stay in sync with the README and docstrings.
 - Use Julia-style docstrings on public APIs, Fatou formatting, and

@@ -19,7 +19,7 @@ FastGaussQuadrature = "1"
 Integrals = "5"
 QuadratureRules = "0.2"
 Test = "1"
-julia = "1.13"
+julia = "1.11"
 
 [extras]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
