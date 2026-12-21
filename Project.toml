@@ -1,6 +1,6 @@
 name = "AbstractQuadratureRules"
 uuid = "cf7462e7-3ddc-4318-b181-84011b0e7bd6"
-version = "0.1.0-DEV"
+version = "0.1.0"
 authors = ["Bernardo Porto Veronese <36862109+binado@users.noreply.github.com>"]
 
 [weakdeps]

@@ -20,7 +20,7 @@ Optional provider integrations activate when their packages are loaded:
 
 - FastGaussQuadrature.jl adds the integer-order `GaussLegendreRule(n)` constructor.
 - QuadratureRules.jl rules participate through `nodes_weights`.
-- Integrals.jl adds `as_integrals_algorithm(rule)` and support for its own rules.
+- Integrals.jl adds `AbstractQuadratureRules.as_integrals_algorithm(rule)` and support for its own rules.
 
 ## Usage
 
@@ -42,7 +42,7 @@ x, w = nodes_weights(rule, 0.0, 2.0)
 sum(w .* x.^2) # ≈ 8/3
 ```
 
-The shared materialized rule works without a provider:
+The shared materialized rule can be constructed from node and weight vectors without a provider. The integer-order constructor below requires FastGaussQuadrature.jl:
 
 ```julia
 using AbstractQuadratureRules, FastGaussQuadrature
@@ -58,7 +58,7 @@ With Integrals.jl loaded, adapt a rule explicitly:
 using AbstractQuadratureRules, Integrals
 
 prob = IntegralProblem((x, p) -> x^2, (0.0, 2.0))
-sol = solve(prob, as_integrals_algorithm(rule))
+sol = solve(prob, AbstractQuadratureRules.as_integrals_algorithm(rule))
 ```
 
 See the [documentation](https://binado.github.io/AbstractQuadratureRules.jl/dev/) for the full contract, collection behavior, and downstream examples.
