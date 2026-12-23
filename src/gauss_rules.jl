@@ -148,6 +148,7 @@ struct GaussLaguerreRule{X <: NumberVector, W <: NumberVector, A} <: AbstractGau
     end
 end
 
+measure(::Union{GaussLegendreRule, GaussLobattoRule, GaussRadauRule}) = LebesgueMeasure()
 measure(::GaussChebyshevTRule) = JacobiMeasure(-1 // 2, -1 // 2)
 measure(::GaussChebyshevURule) = JacobiMeasure(1 // 2, 1 // 2)
 measure(::GaussChebyshevVRule) = JacobiMeasure(-1 // 2, 1 // 2)

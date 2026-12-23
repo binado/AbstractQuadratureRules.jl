@@ -4,7 +4,7 @@
 Dependency-free interface for fixed-node, one-dimensional quadrature rules with a native
 [`domain`](@ref) and [`measure`](@ref).
 
-Rule providers implement [`nodes_weights`](@ref). Consumers dispatch through
+Rule providers implement [`nodes_weights`](@ref) and [`measure`](@ref). Consumers dispatch through
 [`nodes_weights`](@ref), so rule types need not subtype [`AbstractQuadratureRule`](@ref).
 Optional package extensions connect FastGaussQuadrature.jl, QuadratureRules.jl, and
 Integrals.jl to the interface.

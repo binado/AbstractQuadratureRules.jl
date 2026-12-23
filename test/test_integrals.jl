@@ -11,6 +11,7 @@ using Integrals
         base_nodes, base_weights = gausslegendre(3)
         rule = Integrals.GaussLegendre(base_nodes, base_weights)
         x, w = nodes_weights(rule)
+        @test AbstractQuadratureRules.measure(rule) isa LebesgueMeasure
         @test x === rule.nodes
         @test w === rule.weights
 
