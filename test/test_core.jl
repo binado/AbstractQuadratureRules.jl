@@ -24,6 +24,7 @@
         names(AbstractQuadratureRules),
     )) ==
         expected_exports
+    @test Base.ispublic(AbstractQuadratureRules, :affine_map)
     @test Base.ispublic(AbstractQuadratureRules, :nodes)
     @test Base.ispublic(AbstractQuadratureRules, :weights)
     @test Base.ispublic(AbstractQuadratureRules, :nnodes)
@@ -181,6 +182,37 @@ end
     @test nodes_weights(rule, 3, 3) == ([3.0], [0.0])
     @test_throws ArgumentError nodes_weights(UnboundedRule(), 0, 1)
     @test_throws ArgumentError nodes_weights(GaussChebyshevTRule([0.0], [Float64(π)]), 0, 1)
+end
+
+function mapped_sum(f, rule, a, b)
+    x, w = nodes_weights(rule)
+    shift, scale = AbstractQuadratureRules.affine_map(rule, a, b)
+    total = zero(scale)
+    for i in eachindex(x, w)
+        total += w[i] * f(shift + scale * x[i])
+    end
+    return scale * total
+end
+
+mapped_allocations(rule) = @allocated mapped_sum(abs2, rule, 0.5, 2.0)
+
+@testset "Affine map" begin
+    affine_map = AbstractQuadratureRules.affine_map
+    @test affine_map(TwoPoint(), 1.0, 3.0) == (2.0, 1.0)
+    @test affine_map(TwoPoint(), 3.0, 1.0) == (2.0, -1.0)
+    # A native domain other than [-1, 1].
+    @test affine_map(ShiftedMidpoint(), 0.0, 6.0) == (-4.0, 2.0)
+    @test mapped_sum(identity, ShiftedMidpoint(), 0.0, 6.0) == 18.0
+
+    rule = GaussLegendreRule([-inv(sqrt(3.0)), inv(sqrt(3.0))], [1.0, 1.0])
+    u, v = nodes_weights(rule, 0.5, 2.0)
+    @test mapped_sum(abs2, rule, 0.5, 2.0) ≈ sum(v .* u.^2)
+    mapped_allocations(rule)
+    @test mapped_allocations(rule) == 0
+
+    @test eltype(affine_map(rule, big(0.0), big(2.0))) == BigFloat
+    @test_throws ArgumentError affine_map(GaussHermiteRule([0.0], [1.0]), 0, 1)
+    @test_throws ArgumentError affine_map(UnboundedRule(), 0, 1)
 end
 
 @testset "Measure and parametric rule validation" begin

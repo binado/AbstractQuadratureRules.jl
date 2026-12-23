@@ -152,6 +152,33 @@ function _finite_domain(rule)
     return lo, hi
 end
 
+"""
+    affine_map(rule, a, b) -> (shift, scale)
+
+Return the affine map from the native [`domain`](@ref) of `rule` onto `[a, b]`, without
+allocating mapped vectors. A node `x` maps to `shift + scale * x` and its weight `w` to
+`scale * w`, so the integral over `[a, b]` is `scale` times the sum of
+`w * f(shift + scale * x)`. The consumer chooses how to evaluate that sum.
+
+Like `nodes_weights(rule, a, b)`, this needs Lebesgue measure on a finite native interval
+and raises `ArgumentError` otherwise. The two agree up to rounding; use `nodes_weights` when
+endpoint nodes must land exactly on `a`.
+
+# Examples
+
+```julia
+x, w = nodes_weights(rule)
+shift, scale = AbstractQuadratureRules.affine_map(rule, a, b)
+scale * sum(i -> w[i] * f(shift + scale * x[i]), eachindex(x, w))
+```
+"""
+function affine_map(rule, a, b)
+    lo, hi = _finite_domain(rule)
+    scale = (b - a) / (hi - lo)
+    shift = (a + b) / 2 - scale * ((lo + hi) / 2)
+    return shift, scale
+end
+
 function nodes_weights(rule, a, b)
     return _rescale(rule, _finite_domain(rule), a, b)
 end
