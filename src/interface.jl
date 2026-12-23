@@ -5,7 +5,7 @@ Abstract supertype for fixed-node quadrature rules with a native interval and in
 
 Subtyping opts into the collection methods `length`, `eachindex`, indexing with
 `rule[i]`, and iteration yielding `(node, weight)` pairs. Providers implement
-[`nodes_weights`](@ref) and must return the same nodes and weights on every call for a
+[`nodes_weights`](@ref) and [`measure`](@ref), and must return the same nodes and weights on every call for a
 fixed rule. The vectors are treated as read-only by consumers and may be borrowed.
 
 Rules are not restricted to positive weights. A consumer that needs nonnegative weights,
@@ -86,10 +86,12 @@ domain(::HermiteMeasure) = (-Inf, Inf)
     measure(rule)
 
 Return the integration measure already incorporated in the weights of `rule`.
-The default is [`LebesgueMeasure`](@ref). Providers must override this for weighted rules.
+There is no default: every provider must define this method, so that a weighted rule cannot
+be mistaken for an ordinary one. Rules for integration with respect to `dx` return
+[`LebesgueMeasure`](@ref).
 `JacobiMeasure(0, 0)` also represents ordinary integration with respect to `dx`.
 """
-measure(rule) = LebesgueMeasure()
+function measure end
 
 """
     nodes_weights(rule) -> (nodes, weights)
@@ -118,9 +120,11 @@ Use qualified definitions or import this function before extending it.
 
 ```julia
 import AbstractQuadratureRules
-using AbstractQuadratureRules: AbstractQuadratureRule, nodes_weights
+using AbstractQuadratureRules: AbstractQuadratureRule, LebesgueMeasure, nodes_weights
 
 struct TwoPoint <: AbstractQuadratureRule end
+
+AbstractQuadratureRules.measure(::TwoPoint) = LebesgueMeasure()
 
 function AbstractQuadratureRules.nodes_weights(::TwoPoint)
     x = inv(sqrt(3.0))

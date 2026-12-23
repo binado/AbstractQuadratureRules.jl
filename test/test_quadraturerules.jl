@@ -14,6 +14,7 @@ using QuadratureRules
     @test unit_nodes[end] < 1
     @test !isapprox(unit_nodes[begin] + unit_nodes[end], 1)
 
+    @test AbstractQuadratureRules.measure(rule) isa LebesgueMeasure
     x, w = nodes_weights(rule)
     @test x == 2 .* unit_nodes .- 1
     @test w == 2 .* QuadratureRules.weights(rule)

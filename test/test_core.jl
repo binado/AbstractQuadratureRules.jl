@@ -146,11 +146,23 @@ end
 end
 
 struct ShiftedMidpoint end
+AbstractQuadratureRules.measure(::ShiftedMidpoint) = LebesgueMeasure()
 AbstractQuadratureRules.domain(::ShiftedMidpoint) = (2, 5)
 AbstractQuadratureRules.nodes_weights(::ShiftedMidpoint) = ([3.5], [3.0])
 
 struct UnboundedRule end
+AbstractQuadratureRules.measure(::UnboundedRule) = LebesgueMeasure()
 AbstractQuadratureRules.domain(::UnboundedRule) = (-Inf, Inf)
+
+struct UndeclaredMeasureRule <: AbstractQuadratureRule end
+AbstractQuadratureRules.nodes_weights(::UndeclaredMeasureRule) = ([0.0], [2.0])
+
+@testset "A rule without a measure is rejected" begin
+    rule = UndeclaredMeasureRule()
+    @test_throws MethodError measure(rule)
+    @test_throws MethodError domain(rule)
+    @test_throws MethodError nodes_weights(rule, 0.0, 1.0)
+end
 
 @testset "Native domains and measures" begin
     @test domain(LebesgueMeasure()) == (-1, 1)
@@ -161,6 +173,9 @@ AbstractQuadratureRules.domain(::UnboundedRule) = (-Inf, Inf)
     @test measure(TwoPoint()) isa LebesgueMeasure
     rule = ShiftedMidpoint()
     @test measure(rule) isa LebesgueMeasure
+    for Rule in (GaussLegendreRule, GaussLobattoRule, GaussRadauRule)
+        @test measure(Rule([0.0], [2.0])) isa LebesgueMeasure
+    end
     @test nodes_weights(rule, 0, 6) == ([3.0], [6.0])
     @test nodes_weights(rule, 6, 0) == ([3.0], [-6.0])
     @test nodes_weights(rule, 3, 3) == ([3.0], [0.0])

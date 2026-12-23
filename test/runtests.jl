@@ -5,6 +5,8 @@ using Test
 
 struct TwoPoint <: AbstractQuadratureRule end
 
+AbstractQuadratureRules.measure(::TwoPoint) = LebesgueMeasure()
+
 function AbstractQuadratureRules.nodes_weights(::TwoPoint)
     x = inv(sqrt(3.0))
     return ([-x, x], [1.0, 1.0])
@@ -13,6 +15,8 @@ end
 mutable struct CountingRule <: AbstractQuadratureRule
     extractions::Int
 end
+
+AbstractQuadratureRules.measure(::CountingRule) = LebesgueMeasure()
 
 struct TracedLikeNumber <: Number
     value::Float64

@@ -5,7 +5,7 @@
 
 A dependency-free Julia interface for fixed-node, one-dimensional quadrature rules.
 
-A package that precomputes a table at integration nodes needs access to the nodes and weights before it can evaluate an integral. AbstractQuadratureRules gives consumers one way to obtain that data and gives rule authors one method to implement.
+A package that precomputes a table at integration nodes needs access to the nodes and weights before it can evaluate an integral. AbstractQuadratureRules gives consumers one way to obtain that data and gives rule authors two methods to implement.
 
 ## Install
 
@@ -24,13 +24,15 @@ Optional provider integrations activate when their packages are loaded:
 
 ## Usage
 
-Define a rule by implementing `nodes_weights`:
+Define a rule by implementing `nodes_weights` and `measure`:
 
 ```julia
 import AbstractQuadratureRules
-using AbstractQuadratureRules: AbstractQuadratureRule, nodes_weights
+using AbstractQuadratureRules: AbstractQuadratureRule, LebesgueMeasure, nodes_weights
 
 struct TwoPoint <: AbstractQuadratureRule end
+
+AbstractQuadratureRules.measure(::TwoPoint) = LebesgueMeasure()
 
 function AbstractQuadratureRules.nodes_weights(::TwoPoint)
     x = inv(sqrt(3.0))
@@ -63,12 +65,13 @@ sol = solve(prob, AbstractQuadratureRules.as_integrals_algorithm(rule))
 
 ## Domains and measures
 
-`nodes_weights(rule)` returns the native pair. By default, `domain(rule)` is `(-1, 1)` and `measure(rule)` is `LebesgueMeasure()`, for ordinary integration with respect to `dx`. The default `domain(rule)` calls `domain(measure(rule))`. Providers must define `measure(rule)` for weighted rules and override `domain(rule)` when the native interval differs from the measure’s default. For example, a rule reporting `LaguerreMeasure(α)` inherits `(0, Inf)`.
+`nodes_weights(rule)` returns the native pair. Every provider must define `measure(rule)`; there is no default, so a weighted rule cannot be mistaken for an ordinary one. Ordinary integration with respect to `dx` is `LebesgueMeasure()`. The default `domain(rule)` calls `domain(measure(rule))`, which is `(-1, 1)` for that measure. Providers must override `domain(rule)` when the native interval differs from the measure’s default. For example, a rule reporting `LaguerreMeasure(α)` inherits `(0, Inf)`.
 
 ```julia
 using AbstractQuadratureRules
 
 struct UnitMidpoint end
+AbstractQuadratureRules.measure(::UnitMidpoint) = LebesgueMeasure()
 AbstractQuadratureRules.domain(::UnitMidpoint) = (0, 1)
 AbstractQuadratureRules.nodes_weights(::UnitMidpoint) = ([0.5], [1.0])
 

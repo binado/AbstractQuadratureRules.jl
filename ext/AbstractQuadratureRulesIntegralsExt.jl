@@ -3,6 +3,12 @@ module AbstractQuadratureRulesIntegralsExt
 import AbstractQuadratureRules
 import Integrals
 
+function AbstractQuadratureRules.measure(
+    ::Union{Integrals.GaussLegendre, Integrals.QuadratureRule},
+)
+    return AbstractQuadratureRules.LebesgueMeasure()
+end
+
 function AbstractQuadratureRules.nodes_weights(rule::Integrals.GaussLegendre)
     rule.subintervals == 1 && return (rule.nodes, rule.weights)
     base = Integrals.GaussLegendre(rule.nodes, rule.weights)
