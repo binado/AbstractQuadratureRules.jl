@@ -17,6 +17,7 @@ AbstractQuadratureRule
 nodes_weights
 domain
 measure
+affine_map
 AbstractMeasure
 LebesgueMeasure
 JacobiMeasure

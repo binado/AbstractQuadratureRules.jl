@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `affine_map(rule, a, b)` returns the shift and scale from the native domain onto `[a, b]`, so consumers can integrate without allocating mapped vectors.
+
 ### Changed
 
 - **Breaking:** `measure(rule)` no longer defaults to `LebesgueMeasure()`. Every rule type must define it, so that a weighted rule cannot silently be treated as an ordinary one. To upgrade, add `AbstractQuadratureRules.measure(::MyRule) = LebesgueMeasure()` (or the rule's actual measure). The built-in rules and the Integrals.jl and QuadratureRules.jl extensions already do.

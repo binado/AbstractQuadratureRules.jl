@@ -90,6 +90,8 @@ measure(hermite) # HermiteMeasure()
 sum(w * x^2 for (x, w) in hermite) # ≈ sqrt(π) / 2
 ```
 
+`AbstractQuadratureRules.affine_map(rule, a, b)` returns the `(shift, scale)` of the same map without allocating mapped vectors.
+
 Affine rescaling and the Integrals.jl adapter require a finite native interval and Lebesgue measure. Both `LebesgueMeasure()` and `JacobiMeasure(0, 0)` qualify. For other weighted or unbounded rules, use the native pair directly.
 
 See the [documentation](https://binado.github.io/AbstractQuadratureRules.jl/dev/) for the full contract, collection behavior, and downstream examples.
